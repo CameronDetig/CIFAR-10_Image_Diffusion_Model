@@ -5,7 +5,7 @@ Scripts for training a small image diffusion model using the CIFAR-10 dataset, a
 Based on Hugging Face's Diffusion Course: https://huggingface.co/learn/diffusion-course/en/unit2/3
 Dataset: CIFAR-10 https://www.cs.toronto.edu/~kriz/cifar.html
 
-Try it out here! You may need to restart the space if it is asleep:  https://huggingface.co/spaces/cameron-d/CIFAR-10_Diffusion_Model_Space/tree/main
+Try it out here! You may need to restart the space if it is asleep: https://huggingface.co/spaces/cameron-d/CIFAR-10_Diffusion_Model_Space
 
 
 ![screenshot](UI_screenshot.png)
