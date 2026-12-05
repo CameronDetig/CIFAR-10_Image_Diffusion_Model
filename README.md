@@ -8,7 +8,19 @@ Based on Hugging Face's Diffusion Course: https://huggingface.co/learn/diffusion
 
 Training dataset: CIFAR-10 https://www.cs.toronto.edu/~kriz/cifar.html
 
-![screenshot](UI_screenshot.png)
+![screenshot](images/UI_screenshot.png)
+
+## Project layout
+
+- `CIFAR_10_diffusion_model_training.ipynb`: training notebook
+- `space/`: the Hugging Face Space (Gradio app, model weights, Space config). On every push to `main` that changes this folder, a GitHub Action deploys it to the Space.
+
+To run the app locally:
+
+```bash
+pip install -r requirements.txt
+python space/app.py
+```
 
 
 Utilizes a UNet architecture with four down and up blocks. Images are 32x32 pixels.

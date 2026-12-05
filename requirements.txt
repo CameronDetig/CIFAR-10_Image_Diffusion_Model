@@ -1,4 +1,1 @@
-diffusers
-torch
-gradio
-spaces
+-r space/requirements.txt

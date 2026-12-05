@@ -1,0 +1,4 @@
+diffusers
+torch
+gradio==6.1.0 # make sure this version and the version in README.md match
+spaces

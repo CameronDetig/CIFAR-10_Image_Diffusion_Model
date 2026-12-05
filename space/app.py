@@ -1,5 +1,6 @@
 # Gradio App for CIFAR-10 Image Diffusion Model
 
+import os
 import spaces # for using hugging face ZeroGPU
 import gradio as gr
 import torch
@@ -163,7 +164,8 @@ cifar10_classes = [
 ]
 
 # Initialize a dummy model (replace with your actual model loading)
-model = load_checkpoint_for_inference(filepath="CIFAR10_unet_200_epochs_inference.pth", model_class=ClassConditionedUnet)
+MODEL_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)), "CIFAR10_unet_200_epochs_inference.pth")
+model = load_checkpoint_for_inference(filepath=MODEL_PATH, model_class=ClassConditionedUnet)
 
 
 # Create the Gradio interface
