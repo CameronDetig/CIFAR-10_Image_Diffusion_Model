@@ -168,18 +168,16 @@ model = load_checkpoint_for_inference(filepath="CIFAR10_unet_200_epochs_inferenc
 
 # Create the Gradio interface
 custom_css = """
-#gallery {
-    display: grid !important;
-    grid-auto-flow: column !important;
-    grid-auto-columns: min-content !important;
-    overflow-x: auto !important;
-    gap: 10px !important;
+/* Cap the page width and center it */
+.gradio-container {
+    max-width: 960px !important;
+    margin: 0 auto !important;
 }
 """
 
 with gr.Blocks(css=custom_css) as demo:
     gr.Markdown("# CIFAR-10 Diffusion Model")
-    gr.Markdown("Select a class and click 'Generate' to create image samples.")
+    gr.Markdown("Select an image class and click 'Generate' to create image samples.")
 
     with gr.Row():
         class_selector = gr.Radio(
@@ -194,7 +192,15 @@ with gr.Blocks(css=custom_css) as demo:
         generate_all_btn = gr.Button("Generate All Classes")
 
     with gr.Row():
-        output_gallery = gr.Gallery(label="Generated Images", show_label=True, elem_id="gallery")
+        output_gallery = gr.Gallery(
+            label="Generated Images",
+            show_label=True,
+            columns=5,            # 5 per row, so "all classes" fills two even rows
+            height="auto",        # grow with the images instead of a fixed box
+            object_fit="contain",
+            allow_preview=True,   # click an image to enlarge it
+            elem_id="gallery",
+        )
 
     generate_btn.click(
         fn=generate_images,
