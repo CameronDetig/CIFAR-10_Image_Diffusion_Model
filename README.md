@@ -8,7 +8,7 @@ Based on Hugging Face's Diffusion Course: https://huggingface.co/learn/diffusion
 
 Training dataset: CIFAR-10 https://www.cs.toronto.edu/~kriz/cifar.html
 
-![screenshot](images/UI_screenshot.png)
+![screenshot](images/huggingface_space_UI.jpg)
 
 ## Project layout
 
