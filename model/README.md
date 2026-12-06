@@ -16,7 +16,7 @@ U-Net trained for 200 epochs.
 
 GitHub Repo: https://github.com/CameronDetig/CIFAR-10_Image_Diffusion_Model
 
-Project for ITCS 6156 Machine Learning course at UNC Charlotte (Fall 2025).
+Project for ITCS 6156 Machine Learning course at UNC Charlotte (Fall 2025). Model trained Dec 2025.
 
 ## Usage
 

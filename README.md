@@ -2,7 +2,7 @@
 
 Scripts for training a small image diffusion model using the CIFAR-10 dataset, and a gradio UI for testing.
 
-Project for ITCS 6156 Machine Learning course at UNC Charlotte (Fall 2025).
+Project for ITCS 6156 Machine Learning course at UNC Charlotte (Fall 2025). Model trained Dec 2025.
 
 Hugging Face Model Card: https://huggingface.co/cameron-d/CIFAR-10_Diffusion_Model
 Try it out here! You may need to restart the space if it is asleep: https://huggingface.co/spaces/cameron-d/CIFAR-10_Diffusion_Model_Space
