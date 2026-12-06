@@ -2,18 +2,43 @@
 
 Scripts for training a small image diffusion model using the CIFAR-10 dataset, and a gradio UI for testing.
 
+Project for ITCS 6156 Machine Learning course at UNC Charlotte (Fall 2025).
+
 Try it out here! You may need to restart the space if it is asleep: https://huggingface.co/spaces/cameron-d/CIFAR-10_Diffusion_Model_Space
 
 Based on Hugging Face's Diffusion Course: https://huggingface.co/learn/diffusion-course/en/unit2/3
 
 Training dataset: CIFAR-10 https://www.cs.toronto.edu/~kriz/cifar.html
 
-![screenshot](images/huggingface_space_UI.jpg)
+
+## Output Image Examples
+
+Native image size (32x32)
+| Car | Deer |
+| :---: | :---: |
+| <img src="model/images/car.webp" alt="Generated car"> | <img src="model/images/deer.webp" alt="Generated deer"> |
+| <img src="model/images/horse.webp" alt="Generated horse"><br>Horse | <img src="model/images/truck.webp" alt="Generated truck"><br>Truck |
+
+Enlarged image size (200x200)
+| Car | Deer |
+| :---: | :---: |
+| <img src="model/images/car.webp" alt="Generated car" width="200"> | <img src="model/images/deer.webp" alt="Generated deer" width="200"> |
+| <img src="model/images/horse.webp" alt="Generated horse" width="200"><br>Horse | <img src="model/images/truck.webp" alt="Generated truck" width="200"><br>Truck |
+
+
+## HF Space
+
+[Try it on the space here](https://huggingface.co/spaces/cameron-d/CIFAR-10_Diffusion_Model_Space)
+
+
+![space ui](model/images/huggingface_space_UI.jpg)
+
 
 ## Project layout
 
 - `CIFAR_10_diffusion_model_training.ipynb`: training notebook
 - `space/`: the Hugging Face Space (Gradio app, model weights, Space config). On every push to `main` that changes this folder, a GitHub Action deploys it to the Space.
+- `model/`: everything for the model page on Hugging Face https://huggingface.co/cameron-d/CIFAR-10_Diffusion_Model
 
 To run the app locally:
 
