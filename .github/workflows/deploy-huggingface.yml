@@ -15,10 +15,8 @@ jobs:
   deploy:
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout repository (with LFS model weights)
+      - name: Checkout repository
         uses: actions/checkout@v4
-        with:
-          lfs: true
 
       - name: Push space folder to Hugging Face Space
         env:
@@ -28,16 +26,15 @@ jobs:
           # Configure git
           git config --global user.email "github-actions[bot]@users.noreply.github.com"
           git config --global user.name "github-actions[bot]"
-          git lfs install
 
-          # Clone the HF Space repo (skip downloading its LFS files; they get replaced)
-          GIT_LFS_SKIP_SMUDGE=1 git clone https://user:$HF_TOKEN@huggingface.co/spaces/$HF_SPACE_NAME hf-space
+          # Clone the HF Space repo
+          git clone https://user:$HF_TOKEN@huggingface.co/spaces/$HF_SPACE_NAME hf-space
 
           # Remove old files (except .git)
           cd hf-space
           find . -maxdepth 1 ! -name '.git' ! -name '.' -exec rm -rf {} +
 
-          # Copy space folder contents (including hidden files like .gitattributes)
+          # Copy space folder contents
           cp -r ../space/. .
 
           # Commit and push
