@@ -48,6 +48,12 @@ pip install -r requirements.txt
 python space/app.py
 ```
 
+If using Windows with an NVIDIA GPU, the command above installs the CPU-only PyTorch. Run the following command to allow for GPU use.
+
+```bash
+pip install --force-reinstall --no-deps torch torchvision --index-url https://download.pytorch.org/whl/cu132
+```
+
 
 Utilizes a UNet architecture with four down and up blocks. Images are 32x32 pixels.
 
