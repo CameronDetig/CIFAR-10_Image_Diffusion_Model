@@ -1,0 +1,26 @@
+[project]
+name = "cifar-10-image-diffusion-model"
+version = "0.1.0"
+description = "image diffusion model training and inference. uses the cifar 10 dataset"
+readme = "README.md"
+requires-python = ">=3.13"
+dependencies = [
+    "diffusers",
+    "gradio==6.1.0",
+    "huggingface-hub",
+    "spaces",
+    "torch",
+    "torchvision",
+    "ipywidgets",
+    "matplotlib",
+    "pyyaml>=6.0.4",
+]
+
+# Tells packaging tools how to build the project
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+# Tells setuptools to look in src/ for packages
+[tool.setuptools.packages.find]
+where = ['src']

@@ -3,5 +3,8 @@
 .DS_Store
 *.pth
 
+__pycache__/
+*.egg-info/
+
 # The dataset
 cifar_10/

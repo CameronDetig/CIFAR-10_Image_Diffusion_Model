@@ -1,0 +1,2 @@
+dataset_dir: "~/Projects/CIFAR-10_Image_Diffusion_Model/datasets"
+output_dir: "~/Projects/CIFAR-10_Image_Diffusion_Model/outputs"

@@ -1,4 +1,0 @@
--r space/requirements.txt
-ipywidgets
-matplotlib
-torchvision
