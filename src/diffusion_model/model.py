@@ -14,7 +14,6 @@ device = 'mps' if torch.backends.mps.is_available() else 'cuda' if torch.cuda.is
 print(f'Using device: {device}')
 
 
-
 class ClassConditionedUnet(nn.Module):
   def __init__(self, num_classes=10, class_emb_size=4):
     super().__init__()

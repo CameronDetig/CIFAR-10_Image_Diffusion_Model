@@ -1,20 +1,13 @@
 """View some samples from the dataset"""
 
-import torchvision
 import os
 import yaml
 
 from torch.utils.data import DataLoader
 from matplotlib import pyplot as plt
 from diffusion_model.data import data_loader
-from pathlib import Path
+from diffusion_model.config import get_path
 
-ROOT = Path(__file__).resolve().parents[1]
-config = yaml.safe_load((ROOT / "configs" / "train.yml").read_text())
-
-# build the path to the output directory
-output_dir = ROOT / Path(os.getenv("OUTPUT_DIR", config["output_dir"])).expanduser()
-output_dir.mkdir(parents=True, exist_ok=True)
 
 dataset = data_loader.load_data()
 
@@ -39,6 +32,7 @@ for ax, image, label in zip(axes.flat, x, y):
 
 fig.tight_layout()
 # Save the images to the output directory
+output_dir = get_path("output_dir")
 save_path = output_dir / "dataset_samples.png"
 fig.savefig(save_path, dpi=150)
 print("\nImage saved to: ", str(save_path))
