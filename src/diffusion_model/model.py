@@ -1,14 +1,9 @@
 """Model definition"""
 
 import torch
-import torchvision
+
+from diffusers import UNet2DModel
 from torch import nn
-from torch.nn import functional as F
-from torch.utils.data import DataLoader
-from torch.utils.data import ConcatDataset
-from diffusers import DDPMScheduler, UNet2DModel
-from matplotlib import pyplot as plt
-from tqdm.auto import tqdm
 
 device = 'mps' if torch.backends.mps.is_available() else 'cuda' if torch.cuda.is_available() else 'cpu'
 print(f'Using device: {device}')
