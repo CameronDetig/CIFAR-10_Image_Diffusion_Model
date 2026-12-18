@@ -1,17 +1,13 @@
 """View some samples from the dataset"""
 
-import os
-import yaml
-
 from torch.utils.data import DataLoader
 from matplotlib import pyplot as plt
 from diffusion_model.data import data_loader
-from diffusion_model.config import get_path
-
+from diffusion_model.config import get_path, get_classes_list
 
 dataset = data_loader.load_data()
 
-classes_list = ['plane', 'car', 'bird', 'cat', 'deer', 'dog', 'frog', 'horse', 'ship', 'truck']
+classes_list = get_classes_list()
 
 # Feed it into a dataloader
 example_dataloader = DataLoader(dataset, batch_size=8, shuffle=True)

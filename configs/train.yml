@@ -1,2 +1,3 @@
 dataset_dir: "~/Projects/CIFAR-10_Image_Diffusion_Model/datasets"
 output_dir: "~/Projects/CIFAR-10_Image_Diffusion_Model/outputs"
+classes_list: ['plane', 'car', 'bird', 'cat', 'deer', 'dog', 'frog', 'horse', 'ship', 'truck']

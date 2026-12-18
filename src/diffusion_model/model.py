@@ -2,10 +2,11 @@
 
 import torch
 
+from diffusion_model.utils.device import get_device
 from diffusers import UNet2DModel
 from torch import nn
 
-device = 'mps' if torch.backends.mps.is_available() else 'cuda' if torch.cuda.is_available() else 'cpu'
+device = get_device()
 print(f'Using device: {device}')
 
 

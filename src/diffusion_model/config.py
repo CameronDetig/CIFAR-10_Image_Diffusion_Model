@@ -13,3 +13,8 @@ def get_path(key: str) -> Path:
     """Return the config defined path for the requested key."""
 
     return Path(config[key]).expanduser()
+
+
+def get_classes_list():
+
+    return config["classes_list"]
