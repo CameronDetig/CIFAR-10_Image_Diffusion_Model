@@ -12,7 +12,10 @@ config = yaml.safe_load((ROOT / "configs" / "train.yml").read_text())
 def get_path(key: str) -> Path:
     """Return the config defined path for the requested key."""
 
-    return Path(config[key]).expanduser()
+    directory = Path(config[key]).expanduser()
+    directory.mkdir(parents=True, exist_ok=True)
+
+    return directory
 
 
 def get_classes_list():

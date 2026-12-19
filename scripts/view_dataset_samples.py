@@ -29,6 +29,7 @@ for ax, image, label in zip(axes.flat, x, y):
 fig.tight_layout()
 # Save the images to the output directory
 output_dir = get_path("output_dir")
+output_dir.mkdir(parents=True, exist_ok=True)
 save_path = output_dir / "dataset_samples.png"
 fig.savefig(save_path, dpi=150)
 print("\nImage saved to: ", str(save_path))
