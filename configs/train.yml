@@ -1,4 +1,9 @@
 dataset_dir: "~/Projects/CIFAR-10_Image_Diffusion_Model/datasets"
 output_dir: "~/Projects/CIFAR-10_Image_Diffusion_Model/outputs"
 training_dir: "~/Projects/CIFAR-10_Image_Diffusion_Model/training"
+
 classes_list: ['plane', 'car', 'bird', 'cat', 'deer', 'dog', 'frog', 'horse', 'ship', 'truck']
+
+noise_scheduler:
+  num_train_timesteps: 1000
+  beta_schedule: squaredcos_cap_v2

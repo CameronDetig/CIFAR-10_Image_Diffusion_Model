@@ -4,7 +4,6 @@ import torch
 
 from datetime import datetime
 
-from diffusers import DDPMScheduler
 from diffusion_model.utils.device import get_device
 from diffusion_model.config import get_path, get_classes_list
 from matplotlib import pyplot as plt
@@ -14,11 +13,19 @@ from torchvision.utils import save_image
 device = get_device()
 classes_list = get_classes_list()
 
-# Create a noise scheduler. probably need to have this be defined in the config yml?
-noise_scheduler = DDPMScheduler(num_train_timesteps=1000, beta_schedule='squaredcos_cap_v2')
 
+def sampling_loop(model, noise_scheduler, x, y):
+    """Iteratively denoise the image(s) based on the noise schedule
 
-def sampling_loop(model, x, y):
+    Args:
+        model
+        noise_scheduler
+        x: the noisy images
+        y: the labels
+    
+    Returns:
+        The generated image(s)
+    """
 
     # Sampling loop
     for i, t in tqdm(enumerate(noise_scheduler.timesteps)):
@@ -33,7 +40,7 @@ def sampling_loop(model, x, y):
     return x
 
 
-def generate_all_classes(model):
+def generate_all_classes(model, noise_scheduler):
     """Generate one of each of the 10 image classes.
     Outputs a compilation of the images using matplotlib"""
 
@@ -43,15 +50,7 @@ def generate_all_classes(model):
     x = torch.randn(10, 3, 32, 32).to(device)
     y = torch.tensor([i for i in range(10)]).to(device)
 
-    # Sampling loop
-    for i, t in tqdm(enumerate(noise_scheduler.timesteps)):
-
-        # Get model prediction
-        with torch.no_grad():
-            residual = model(x, t, y)
-
-        # Update sample with step
-        x = noise_scheduler.step(residual, t, x).prev_sample
+    x = sampling_loop(model, noise_scheduler, x, y)
 
     # Show results in a grid with individual titles
     fig, axes = plt.subplots(1, 10, figsize=(20, 3))
@@ -64,11 +63,11 @@ def generate_all_classes(model):
 
     plt.tight_layout()
     cur_time = datetime.now().strftime("%Y-%m-%d_%H-%M-%S")
-    fig.savefig(output_dir / f"generated_all_classes{cur_time}.png", dpi=150)
+    fig.savefig(output_dir / f"generated_all_classes_{cur_time}.png", dpi=150)
     plt.close(fig)
 
 
-def generate_image(model, label):
+def generate_image(model, noise_scheduler, label):
     """Generate a single image based on an input label.
     Outputs the image using torchvision.save_image"""
 
@@ -79,17 +78,7 @@ def generate_image(model, label):
     x = torch.randn(1, 3, 32, 32).to(device)
     y = torch.tensor([label]).flatten().to(device)
 
-    # Sampling loop
-    # for i, t in tqdm(enumerate(noise_scheduler.timesteps)):
-
-    #     # Get model prediction
-    #     with torch.no_grad():
-    #         residual = model(x, t, y)
-
-    #     # Update sample with step
-    #     x = noise_scheduler.step(residual, t, x).prev_sample
-
-    x = sampling_loop(model, x, y)
+    x = sampling_loop(model, noise_scheduler, x, y)
 
     cur_time = datetime.now().strftime("%Y-%m-%d_%H-%M-%S")
 

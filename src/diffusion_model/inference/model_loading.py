@@ -2,20 +2,29 @@
 
 import torch
 
+from diffusers import DDPMScheduler
 from diffusion_model.model import ClassConditionedUnet
 from diffusion_model.utils.device import get_device
 
 
-def save_checkpoint_for_inference(filepath, model):
-    """ Saves only the model's parameters for later inference. 
+def save_checkpoint_for_inference(filepath, model, current_epoch, losses, noise_scheduler):
+    """ Saves the model's weights and metadata for later inference. 
     
     Example Usage:
-        save_checkpoint_for_inference("model_path", model)
+        save_checkpoint_for_inference("model_path", model, current_epoch, losses, noise_scheduler)
     """
 
-    # Save just the model state_dict
-    torch.save(model.state_dict(), filepath)
-    print(f"Checkpoint saved to {filepath}")
+    # build the checkpoint information
+    checkpoint = {
+        'epoch': current_epoch,
+        'model_state_dict': model.state_dict(),
+        # leaving out optimizer_state_dict to keep the inference file smaller
+        'losses': losses,
+        'noise_scheduler': dict(noise_scheduler.config)
+    }
+
+    torch.save(checkpoint, filepath)
+    print(f"Checkpoint saved to: {filepath}")
 
     
 
@@ -28,10 +37,10 @@ def load_checkpoint_for_inference(filepath, model_class=ClassConditionedUnet):
         model_class: The neural network model.
 
     Returns:
-        model
+        model, noise_scheduler
 
     Example Usage:
-        loaded_model = load_checkpoint_for_inference("model_path", ClassConditionedUnet)
+        loaded_model, noise_scheduler = load_checkpoint_for_inference("<model_path>", ClassConditionedUnet)
     """
 
     device = get_device()
@@ -43,7 +52,7 @@ def load_checkpoint_for_inference(filepath, model_class=ClassConditionedUnet):
     model = model_class()
 
     # Load the state dictionary into the model instance
-    model.load_state_dict(checkpoint)
+    model.load_state_dict(checkpoint['model_state_dict'])
 
     # Move the model to the desired device (GPU/MPS/CPU)
     model.to(device)
@@ -51,6 +60,9 @@ def load_checkpoint_for_inference(filepath, model_class=ClassConditionedUnet):
     # Set the model to evaluation mode for inference
     model.eval()
 
+    # build a noise scheduler based on the config loaded from the file
+    noise_scheduler = DDPMScheduler.from_config(checkpoint['noise_scheduler'])
+
     print(f"Checkpoint loaded from {filepath}")
 
-    return model
+    return model, noise_scheduler

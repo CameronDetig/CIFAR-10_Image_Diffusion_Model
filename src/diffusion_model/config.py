@@ -2,6 +2,7 @@
 
 import yaml
 
+from diffusers import DDPMScheduler
 from pathlib import Path
 
 # Load the config file
@@ -16,6 +17,12 @@ def get_path(key: str) -> Path:
     directory.mkdir(parents=True, exist_ok=True)
 
     return directory
+
+def get_noise_scheduler():
+    """Build a noise scheduler to be used for training"""
+    return DDPMScheduler(num_train_timesteps=config["noise_scheduler.num_train_timesteps"], 
+                         beta_schedule=config["noise_scheduler.beta_schedule"])
+
 
 
 def get_classes_list():
