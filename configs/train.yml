@@ -12,4 +12,10 @@ noise_scheduler:
   num_train_timesteps: 1000
   beta_schedule: squaredcos_cap_v2
 
-loss_function: "MSE"
+loss_function: "mse"
+
+optimizer: 
+  name: "adam"
+  learning_rate: 0.0002
+
+num_epochs: 10

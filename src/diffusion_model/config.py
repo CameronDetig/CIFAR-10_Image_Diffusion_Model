@@ -1,10 +1,10 @@
 """Central point for loading information from configs/ files."""
 
-import yaml
 import torchvision
-from pathlib import Path
-
+import yaml
 from diffusers import DDPMScheduler
+from pathlib import Path
+import torch
 from torch import nn
 from torch.utils.data import ConcatDataset, DataLoader
 
@@ -60,9 +60,26 @@ def build_data_loader():
 
     return DataLoader(dataset, batch_size=config["dataloader"]["batch_size"], shuffle=config["dataloader"]["shuffle"])
 
+
 def get_loss_function():
     loss_functions = {
         "mse": nn.MSELoss(),
         "l1": nn.L1Loss()
     }
+    return loss_functions[config["loss_function"]]
+
+
+def get_optimizer(model):
+    optimizers = {
+        "adam", torch.optim.Adam,
+        "sgd", torch.optim.SGD
+    }
+
+    optim_class = optimizers[config["optimizer"]["name"]]
+
+    return optim_class(model.parameters, lr=config["optimizer"]["learning_rate"])
+
+def get_num_epochs():
+    return config["num_epochs"]
+
 
