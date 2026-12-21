@@ -2,10 +2,9 @@
 
 from torch.utils.data import DataLoader
 from matplotlib import pyplot as plt
-from diffusion_model.data import data_loader
-from diffusion_model.config import get_path, get_classes_list
+from diffusion_model.config import get_path, get_classes_list, load_data
 
-dataset = data_loader.load_data()
+dataset = load_data()
 
 classes_list = get_classes_list()
 

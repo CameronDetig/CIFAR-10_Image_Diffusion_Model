@@ -35,7 +35,6 @@ def save_checkpoint_for_training(filepath, model, optimizer, current_epoch, loss
     print(f"Checkpoint saved to: {filepath}")
 
 
-
 def load_checkpoint_for_training(filepath, model, optimizer):
     """
     Loads a saved checkpoint and resumes training state. 

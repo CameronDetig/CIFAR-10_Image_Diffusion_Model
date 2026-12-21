@@ -4,6 +4,12 @@ training_dir: "~/Projects/CIFAR-10_Image_Diffusion_Model/training"
 
 classes_list: ['plane', 'car', 'bird', 'cat', 'deer', 'dog', 'frog', 'horse', 'ship', 'truck']
 
+dataloader:
+  batch_size: 256
+  shuffle: True
+
 noise_scheduler:
   num_train_timesteps: 1000
   beta_schedule: squaredcos_cap_v2
+
+loss_function: "MSE"
