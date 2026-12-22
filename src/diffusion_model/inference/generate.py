@@ -40,11 +40,9 @@ def sampling_loop(model, noise_scheduler, x, y):
     return x
 
 
-def generate_all_classes(model, noise_scheduler):
+def generate_all_classes(model, noise_scheduler, output_path):
     """Generate one of each of the 10 image classes.
     Outputs a compilation of the images using matplotlib"""
-
-    output_dir = get_path("output_dir")
 
     # Prepare random x to start from, plus some desired labels y
     x = torch.randn(10, 3, 32, 32).to(device)
@@ -62,16 +60,13 @@ def generate_all_classes(model, noise_scheduler):
         axes[idx].axis('off')
 
     plt.tight_layout()
-    cur_time = datetime.now().strftime("%Y-%m-%d_%H-%M-%S")
-    fig.savefig(output_dir / f"generated_all_classes_{cur_time}.png", dpi=150)
+    fig.savefig(output_path, dpi=150)
     plt.close(fig)
 
 
-def generate_image(model, noise_scheduler, label):
+def generate_image(model, noise_scheduler, label, output_path):
     """Generate a single image based on an input label.
     Outputs the image using torchvision.save_image"""
-
-    output_dir = get_path("output_dir")
 
     # Prepare random x to start from, plus a tensor for the desired label y
     # num images, num channels, img width, img height
@@ -80,10 +75,8 @@ def generate_image(model, noise_scheduler, label):
 
     x = sampling_loop(model, noise_scheduler, x, y)
 
-    cur_time = datetime.now().strftime("%Y-%m-%d_%H-%M-%S")
-
     image = x[0].detach().cpu().clip(-1, 1)
     save_image(image, 
-               output_dir / f"generated_{classes_list[int(label)]}_{cur_time}.png", 
+               output_path, 
                normalize=True, 
                value_range=(-1,1))

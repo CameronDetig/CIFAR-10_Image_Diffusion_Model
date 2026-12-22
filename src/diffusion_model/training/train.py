@@ -1,5 +1,6 @@
 """Code for running the model training"""
 
+import logging
 import torch
 from tqdm.auto import tqdm
 
@@ -8,10 +9,11 @@ from diffusion_model.inference import generate, model_loading
 from diffusion_model.training import checkpointing
 
 
-def train_unet(model, n_epochs, train_dataloader, noise_scheduler, optimizer, loss_fn, losses=[], start_epoch=1, model_name="CIFAR10_unet"):
+def train_unet(model, n_epochs, train_dataloader, noise_scheduler, optimizer, loss_fn, train_folder, losses, start_epoch=1):
     """Training loop for the unet model"""
 
     device = get_device()
+    logger = logging.getLogger(__name__)
 
     for epoch in range(start_epoch, n_epochs+1, 1):
         for x, y in tqdm(train_dataloader):
@@ -38,11 +40,26 @@ def train_unet(model, n_epochs, train_dataloader, noise_scheduler, optimizer, lo
             losses.append(loss.item())
 
         # Print out the average of the last 100 loss values to get an idea of progress:
-        avg_loss = sum(losses[-100:]) / 100
-        print(f'Finished epoch {epoch}. Average of the last 100 loss values: {avg_loss:05f}')
+        if len(losses) >= 100:
+            avg_loss = sum(losses[-100:]) / 100
+        else:
+            avg_loss = sum(losses) / len(losses)
+        logger.info(f'Finished epoch {epoch}. Average of the last 100 loss values: {avg_loss:05f}')
 
         # every 10 epochs, save the model and generate a set of images to view progress
         if epoch % 10 == 0 or epoch == 1:
-            checkpointing.save_checkpoint_for_training(model_name, model, optimizer, epoch, losses)
-            model_loading.save_checkpoint_for_inference(model_name, model)
-            generate.generate_all_classes(model)
+            checkpointing.save_checkpoint_for_training(filepath=train_folder/"checkpoints"/f"cifar_model_{epoch}_epochs.pth", 
+                                                       model=model, 
+                                                       optimizer=optimizer, 
+                                                       current_epoch=epoch, 
+                                                       losses=losses, 
+                                                       noise_scheduler=noise_scheduler)
+
+            generate.generate_all_classes(model=model, noise_scheduler=noise_scheduler, output_path=train_folder/"generations"/f"generated_all_classes_eposh_{epoch}.png")
+
+    # At the end of training, save out the inference version of the model that just doesn't include the optimizer info to keep the file small
+    model_loading.save_checkpoint_for_inference(filepath=train_folder/"checkpoints"/f"cifar_model_inference_{epoch}_epochs.pth", 
+                                                model=model, 
+                                                current_epoch=epoch, 
+                                                losses=losses, 
+                                                noise_scheduler=noise_scheduler)

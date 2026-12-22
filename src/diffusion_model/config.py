@@ -33,6 +33,10 @@ def get_classes_list():
     return config["classes_list"]
 
 
+def get_model_compiled():
+    return config["model_compiled"]
+
+
 def load_data():
     """Load the train and test CIFAR-10 dataset splits
 
@@ -69,15 +73,15 @@ def get_loss_function():
     return loss_functions[config["loss_function"]]
 
 
-def get_optimizer(model):
+def build_optimizer(model):
     optimizers = {
-        "adam", torch.optim.Adam,
-        "sgd", torch.optim.SGD
+        "adam": torch.optim.Adam,
+        "sgd": torch.optim.SGD
     }
 
     optim_class = optimizers[config["optimizer"]["name"]]
 
-    return optim_class(model.parameters, lr=config["optimizer"]["learning_rate"])
+    return optim_class(model.parameters(), lr=config["optimizer"]["learning_rate"])
 
 def get_num_epochs():
     return config["num_epochs"]
