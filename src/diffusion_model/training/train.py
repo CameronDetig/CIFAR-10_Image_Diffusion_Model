@@ -25,7 +25,7 @@ def train_unet(model, n_epochs, train_dataloader, noise_scheduler, optimizer, lo
     last_step = len(losses)
 
     for epoch in range(start_epoch, n_epochs+1, 1):
-        for x, y in tqdm(train_dataloader):
+        for x, y in tqdm(train_dataloader, ncols=100):
 
             # Get some data and prepare the corrupted version
             x = x.to(device) * 2 - 1 # Data on the GPU (mapped to (-1, 1))
