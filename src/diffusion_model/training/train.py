@@ -1,5 +1,6 @@
 """Code for running the model training"""
 
+import csv
 import logging
 import torch
 from tqdm.auto import tqdm
@@ -14,6 +15,14 @@ def train_unet(model, n_epochs, train_dataloader, noise_scheduler, optimizer, lo
 
     device = get_device()
     logger = logging.getLogger(__name__)
+    csv_path = train_folder/"logs"/f"losses_starting_at_epoch_{start_epoch}.csv"
+
+    # make a losses csv file to save the training losses in
+    with open(csv_path, "w", newline="") as f:
+        writer = csv.writer(f)
+        writer.writerow(["step", "epoch", "loss"])
+
+    last_step = len(losses)
 
     for epoch in range(start_epoch, n_epochs+1, 1):
         for x, y in tqdm(train_dataloader):
@@ -39,26 +48,33 @@ def train_unet(model, n_epochs, train_dataloader, noise_scheduler, optimizer, lo
             # Store the loss for later
             losses.append(loss.item())
 
-        # Print out the average of the last 100 loss values to get an idea of progress:
+        # Print out the average of the last 100 loss values to get an idea of progress
         if len(losses) >= 100:
             avg_loss = sum(losses[-100:]) / 100
         else:
             avg_loss = sum(losses) / len(losses)
         logger.info(f'Finished epoch {epoch}. Average of the last 100 loss values: {avg_loss:05f}')
 
-        # every 10 epochs, save the model and generate a set of images to view progress
-        if epoch % 10 == 0 or epoch == 1:
-            checkpointing.save_checkpoint_for_training(filepath=train_folder/"checkpoints"/f"cifar_model_{epoch}_epochs.pth", 
+        # every 10 epochs and the first epoch, save the model and generate a set of images to view progress
+        if epoch % 10 == 0 or epoch == start_epoch:
+            checkpointing.save_checkpoint_for_training(filepath=train_folder/"checkpoints"/f"cifar_model_epoch_{epoch}.pth", 
                                                        model=model, 
                                                        optimizer=optimizer, 
                                                        current_epoch=epoch, 
                                                        losses=losses, 
                                                        noise_scheduler=noise_scheduler)
 
-            generate.generate_all_classes(model=model, noise_scheduler=noise_scheduler, output_path=train_folder/"generations"/f"generated_all_classes_eposh_{epoch}.png")
+            generate.generate_all_classes(model=model, noise_scheduler=noise_scheduler, output_path=train_folder/"generations"/f"generated_all_classes_epoch_{epoch}.png")
+
+        # Write out all the losses from the last epoch
+        with open(csv_path, "a", newline="") as f:
+            writer = csv.writer(f)
+            for i in range(last_step, len(losses)):
+                writer.writerow([i, epoch, losses[i]])
+            last_step = len(losses)
 
     # At the end of training, save out the inference version of the model that just doesn't include the optimizer info to keep the file small
-    model_loading.save_checkpoint_for_inference(filepath=train_folder/"checkpoints"/f"cifar_model_inference_{epoch}_epochs.pth", 
+    model_loading.save_checkpoint_for_inference(filepath=train_folder/"checkpoints"/f"cifar_model_inference_epoch_{epoch}.pth", 
                                                 model=model, 
                                                 current_epoch=epoch, 
                                                 losses=losses, 
