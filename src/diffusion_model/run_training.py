@@ -53,7 +53,7 @@ losses = []
 
 # train the model
 train_unet(model, 
-           n_epochs = config.get_num_epochs(),
+           num_epochs = config.get_num_epochs(),
            train_dataloader = config.build_data_loader(), 
            noise_scheduler = config.build_noise_scheduler(), 
            optimizer = config.build_optimizer(model), 

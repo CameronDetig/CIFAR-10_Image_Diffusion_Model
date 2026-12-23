@@ -10,7 +10,7 @@ from diffusion_model.inference import generate, model_loading
 from diffusion_model.training import checkpointing
 
 
-def train_unet(model, n_epochs, train_dataloader, noise_scheduler, optimizer, loss_fn, train_folder, losses, start_epoch=1):
+def train_unet(model, num_epochs, train_dataloader, noise_scheduler, optimizer, loss_fn, train_folder, losses, start_epoch=1):
     """Training loop for the unet model"""
 
     device = get_device()
@@ -22,9 +22,10 @@ def train_unet(model, n_epochs, train_dataloader, noise_scheduler, optimizer, lo
         writer = csv.writer(f)
         writer.writerow(["step", "epoch", "loss"])
 
-    last_step = len(losses)
+    cur_step = len(losses)
+    end_epoch = start_epoch+num_epochs
 
-    for epoch in range(start_epoch, n_epochs+1, 1):
+    for epoch in range(start_epoch, end_epoch, 1):
         for x, y in tqdm(train_dataloader, ncols=100):
 
             # Get some data and prepare the corrupted version
@@ -55,8 +56,8 @@ def train_unet(model, n_epochs, train_dataloader, noise_scheduler, optimizer, lo
             avg_loss = sum(losses) / len(losses)
         logger.info(f'Finished epoch {epoch}. Average of the last 100 loss values: {avg_loss:05f}')
 
-        # every 10 epochs and the first epoch, save the model and generate a set of images to view progress
-        if epoch % 10 == 0 or epoch == start_epoch:
+        # every 10 epochs and the first / last epoch, save the model and generate a set of images to view progress
+        if epoch % 10 == 0 or epoch == start_epoch or epoch == end_epoch:
             checkpointing.save_checkpoint_for_training(filepath=train_folder/"checkpoints"/f"cifar_model_epoch_{epoch}.pth", 
                                                        model=model, 
                                                        optimizer=optimizer, 
@@ -69,9 +70,9 @@ def train_unet(model, n_epochs, train_dataloader, noise_scheduler, optimizer, lo
         # Write out all the losses from the last epoch
         with open(csv_path, "a", newline="") as f:
             writer = csv.writer(f)
-            for i in range(last_step, len(losses)):
+            for i in range(cur_step, len(losses)):
                 writer.writerow([i, epoch, losses[i]])
-            last_step = len(losses)
+            cur_step = len(losses)
 
     # At the end of training, save out the inference version of the model that just doesn't include the optimizer info to keep the file small
     model_loading.save_checkpoint_for_inference(filepath=train_folder/"checkpoints"/f"cifar_model_inference_epoch_{epoch}.pth", 

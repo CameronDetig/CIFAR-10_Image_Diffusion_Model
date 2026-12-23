@@ -24,7 +24,7 @@ def save_checkpoint_for_training(filepath, model, optimizer, current_epoch, loss
 
     # build the checkpoint information
     checkpoint = {
-        'epoch': current_epoch,
+        'last_epoch': current_epoch,
         'model_state_dict': model.state_dict(),
         'optimizer_state_dict': optimizer.state_dict(),
         'losses': losses,
@@ -63,7 +63,7 @@ def load_checkpoint_for_training(filepath, model, optimizer):
     # Set the model to training mode
     model.train()
 
-    epoch = checkpoint['epoch']
+    epoch = checkpoint['last_epoch']
     losses = checkpoint['losses']
 
     # build a noise scheduler based on the config loaded from the file

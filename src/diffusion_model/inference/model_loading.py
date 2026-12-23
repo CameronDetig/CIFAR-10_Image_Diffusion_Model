@@ -16,7 +16,7 @@ def save_checkpoint_for_inference(filepath, model, current_epoch, losses, noise_
 
     # build the checkpoint information
     checkpoint = {
-        'epoch': current_epoch,
+        'last_epoch': current_epoch,
         'model_state_dict': model.state_dict(),
         # leaving out optimizer_state_dict to keep the inference file smaller
         'losses': losses,
