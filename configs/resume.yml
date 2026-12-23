@@ -1,0 +1,2 @@
+checkpoint_to_resume_from: "~/Projects/CIFAR-10_Image_Diffusion_Model/training/training_run_2026-12-22_20-39-00/checkpoints/cifar_model_epoch_1.pth"
+num_epochs_to_add: 1

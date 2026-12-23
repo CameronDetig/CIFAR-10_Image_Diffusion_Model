@@ -38,12 +38,11 @@ shutil.copy(ROOT / "configs" / "train.yml", subfolders_dict["config"])
 
 device = get_device()
 
+# make the model
+model = ClassConditionedUnet().to(device)
 if config.get_model_compiled():
-    # Make compiled model for faster processing (linux only)
-    model = torch.compile(ClassConditionedUnet().to(device))
-else:
-    # Make standard version of model
-    model = ClassConditionedUnet().to(device)
+    # Compile the model for faster processing (linux only)
+    model.compile()
 
 # enable faster matrix multiplication
 torch.set_float32_matmul_precision('high')
@@ -52,12 +51,13 @@ torch.set_float32_matmul_precision('high')
 losses = []
 
 # train the model
-train_unet(model, 
-           num_epochs = config.get_num_epochs(),
+train_unet(model=model, 
+           train_folder = training_dir,
            train_dataloader = config.build_data_loader(), 
            noise_scheduler = config.build_noise_scheduler(), 
            optimizer = config.build_optimizer(model), 
-           loss_fn = config.get_loss_function(), 
-           train_folder = training_dir,
-           losses = losses
+           loss_fn_name = config.get_loss_function_name(), 
+           losses = losses,
+           num_epochs = config.get_num_epochs(),
+           start_epoch = 1
 )

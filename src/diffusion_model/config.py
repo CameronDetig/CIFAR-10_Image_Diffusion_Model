@@ -11,13 +11,14 @@ from torch.utils.data import ConcatDataset, DataLoader
 
 # Load the config file
 ROOT = Path(__file__).resolve().parents[2]
-config = yaml.safe_load((ROOT / "configs" / "train.yml").read_text())
+config_train = yaml.safe_load((ROOT / "configs" / "train.yml").read_text())
+config_resume = yaml.safe_load((ROOT / "configs" / "resume.yml").read_text())
 
-
+# -------------- train.yml config settings -----------
 def get_path(key: str) -> Path:
     """Return the config defined path for the requested key."""
 
-    directory = Path(config[key]).expanduser()
+    directory = Path(config_train[key]).expanduser()
     directory.mkdir(parents=True, exist_ok=True)
 
     return directory
@@ -25,16 +26,16 @@ def get_path(key: str) -> Path:
 
 def build_noise_scheduler():
     """Build a noise scheduler to be used for training"""
-    return DDPMScheduler(num_train_timesteps=config["noise_scheduler"]["num_train_timesteps"], 
-                         beta_schedule=config["noise_scheduler"]["beta_schedule"])
+    return DDPMScheduler(num_train_timesteps=config_train["noise_scheduler"]["num_train_timesteps"], 
+                         beta_schedule=config_train["noise_scheduler"]["beta_schedule"])
 
 
 def get_classes_list():
-    return config["classes_list"]
+    return config_train["classes_list"]
 
 
 def get_model_compiled():
-    return config["model_compiled"]
+    return config_train["model_compiled"]
 
 
 def load_data():
@@ -62,15 +63,25 @@ def build_data_loader():
     """Load the dataset and return a DataLoader object using the settings from the config."""
     dataset = load_data()
 
-    return DataLoader(dataset, batch_size=config["dataloader"]["batch_size"], shuffle=config["dataloader"]["shuffle"])
+    return DataLoader(dataset, batch_size=config_train["dataloader"]["batch_size"], shuffle=config_train["dataloader"]["shuffle"])
 
 
-def get_loss_function():
+def get_loss_function_name():
+    """Return just the plain text name of the loss function."""
+    return config_train["loss_function"]
+
+
+def get_loss_function(loss_function_name = config_train["loss_function"]):
+    """Build the loss function
+
+    Default to the loss function defined in the train.yml, 
+    but can also be passed a loss function name instead."""
+
     loss_functions = {
         "mse": nn.MSELoss(),
         "l1": nn.L1Loss()
     }
-    return loss_functions[config["loss_function"]]
+    return loss_functions[loss_function_name]
 
 
 def build_optimizer(model):
@@ -79,11 +90,25 @@ def build_optimizer(model):
         "sgd": torch.optim.SGD
     }
 
-    optim_class = optimizers[config["optimizer"]["name"]]
+    optim_class = optimizers[config_train["optimizer"]["name"]]
 
-    return optim_class(model.parameters(), lr=config["optimizer"]["learning_rate"])
+    return optim_class(model.parameters(), lr=config_train["optimizer"]["learning_rate"])
 
 def get_num_epochs():
-    return config["num_epochs"]
+    return int(config_train["num_epochs"])
 
 
+# -------------- resume.yml config settings -----------
+def get_resume_checkpoint_path() -> Path:
+    """Return the config defined path for the checkpoint to resume from"""
+
+    checkpoint_path = Path(config_resume["checkpoint_to_resume_from"]).expanduser()
+
+    # If file doesn't exist, throw error
+    if checkpoint_path.is_file() == False:
+        raise FileNotFoundError(f"File doesn't exist: {checkpoint_path}")
+
+    return checkpoint_path
+
+def get_num_epochs_to_add():
+    return int(config_resume["num_epochs_to_add"])

@@ -3,10 +3,11 @@
 import torch
 
 from diffusers import DDPMScheduler
+
 from diffusion_model.utils.device import get_device
 
 
-def save_checkpoint_for_training(filepath, model, optimizer, current_epoch, losses, noise_scheduler):
+def save_checkpoint_for_training(filepath, model, optimizer, current_epoch, losses, loss_fn_name, noise_scheduler):
     """
     Saves the training state to a file.
 
@@ -16,10 +17,11 @@ def save_checkpoint_for_training(filepath, model, optimizer, current_epoch, loss
         optimizer (torch.optim.Optimizer): The optimizer instance
         current_epoch (int): The current epoch number
         losses (list[float]): The training losses
+        loss_fn_name: name of the loss function used ("mse", "l1", etc)
         noise_scheduler: the noise scheduler configuration used
 
     Example Usage:
-        save_checkpoint_for_training('model_path', net, optimizer, current_epoch, losses, noise_scheduler)
+        save_checkpoint_for_training('model_path', net, optimizer, current_epoch, losses, loss_fn_name, noise_scheduler)
     """
 
     # build the checkpoint information
@@ -28,6 +30,7 @@ def save_checkpoint_for_training(filepath, model, optimizer, current_epoch, loss
         'model_state_dict': model.state_dict(),
         'optimizer_state_dict': optimizer.state_dict(),
         'losses': losses,
+        'loss_function_name': loss_fn_name,
         'noise_scheduler': dict(noise_scheduler.config)
     }
 
@@ -46,10 +49,10 @@ def load_checkpoint_for_training(filepath, model, optimizer):
         optimizer (torch.optim.Optimizer): The same optimizer structure/class used for saving
 
     Returns:
-        model, optimizer, epoch, losses, noise_scheduler
+        model, optimizer, epoch, losses, loss_fn_name, noise_scheduler
 
     Example Usage:
-        net, optimizer, start_epoch, losses, noise_scheduler = load_checkpoint_for_training('model_path', model, optimizer)
+        net, optimizer, start_epoch, losses, loss_fn_name, noise_scheduler = load_checkpoint_for_training('model_path', model, optimizer)
     """
 
     device = get_device()
@@ -63,11 +66,12 @@ def load_checkpoint_for_training(filepath, model, optimizer):
     # Set the model to training mode
     model.train()
 
-    epoch = checkpoint['last_epoch']
+    last_epoch = checkpoint['last_epoch']
     losses = checkpoint['losses']
+    loss_fn_name = checkpoint['loss_function_name']
 
     # build a noise scheduler based on the config loaded from the file
     noise_scheduler = DDPMScheduler.from_config(checkpoint['noise_scheduler'])
 
-    print(f"Checkpoint loaded from {filepath}. Last Epoch: {epoch}")
-    return model, optimizer, epoch, losses, noise_scheduler
+    print(f"Checkpoint loaded from {filepath}. Last Epoch: {last_epoch}")
+    return model, optimizer, last_epoch, losses, loss_fn_name, noise_scheduler
