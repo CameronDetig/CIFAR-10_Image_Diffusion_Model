@@ -35,7 +35,7 @@ def train_unet(model, train_folder, train_dataloader, noise_scheduler, optimizer
             x = x.to(device) * 2 - 1 # Data on the GPU (mapped to (-1, 1))
             y = y.to(device)
             noise = torch.randn_like(x)
-            timesteps = torch.randint(0, noise_scheduler.config.num_train_timesteps, (x.shape[0],))
+            timesteps = torch.randint(0, noise_scheduler.config.num_train_timesteps, (x.shape[0],), device=device)
             noisy_x = noise_scheduler.add_noise(x, noise, timesteps)
 
             # Get the model prediction

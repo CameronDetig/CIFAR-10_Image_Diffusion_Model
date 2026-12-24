@@ -1,5 +1,12 @@
 #!/usr/bin/env bash
+# Need to push changes to github first before running this 
+# as it will clone the repo onto the virtual machine.
+
+# Make the script stop on errors instead of continuing
 set -euo pipefail
+
+# Don't convert paths to windows style, keep unix style
+export MSYS_NO_PATHCONV=1
 
 SESSION="cifar-train"
 GPU="T4"
@@ -10,7 +17,11 @@ PROJECT_DIR="/content/drive/MyDrive/CIFAR-10_Image_Diffusion_Model"
 cleanup() {
     echo "Stopping Colab session ($SESSION)..."
     colab stop -s $SESSION || true
+    
+    # Check to make sure nothing is still running
+    colab sessions || true
 }
+# Whenever the script exits, run the cleanup function
 trap cleanup EXIT
 
 echo "Starting Colab Session. GPU: $GPU"
@@ -18,23 +29,28 @@ colab new -s "$SESSION" --gpu "$GPU"
 
 echo "Mouning Google Drive (follow interactive prompt)..."
 colab drivemount -s "$SESSION" /content/drive
+colab ssh -s "$SESSION" -- "mountpoint -q /content/drive" || { echo "Drive is not mounted, aborting."; exit 1; }
 
 echo "Setting up uv"
+# colab ssh -s "$SESSION" -- "
+#     set -e
+#     if ! command -v uv >/dev/null 2>&1; then
+#         curl -LsSf https://astral.sh/uv/install.sh | sh
+#     fi
+# "
 colab ssh -s "$SESSION" -- "
-    set -e
-    if ! command -v uv >/dev/null 2>&1; then
-        curl -LsSf https://astral.sh/uv/install.sh | sh
-    fi
-    export PATH=\"\$HOME/.local/bin:\$PATH\"
+    set -eo pipefail
+    curl -LsSf https://astral.sh/uv/install.sh | env UV_INSTALL_DIR=/usr/local/bin sh
+    command -v uv
+    uv --version
 "
 
 echo "Cloning repo"
 colab ssh -s "$SESSION" -- "
     mkdir -p '$PROJECT_DIR'
-    git clone '$REPO_URL' '$REPO_DIR'
-    git switch refactor
+    git clone --branch refactor '$REPO_URL' '$REPO_DIR'
 "
-# remove the git switch refactor line above once that branch is merged into main
+# remove the "--branch refactor" above once that branch is merged into main
 
 echo "Installing dependencies"
 colab ssh -s "$SESSION" -- "
@@ -44,9 +60,8 @@ colab ssh -s "$SESSION" -- "
 
 echo "Running training..."
 colab ssh -s "$SESSION" -- "
-    export PATH=\"\$HOME/.local/bin:\$PATH\"
     cd '$REPO_DIR'
     uv run python src/diffusion_model/run_training.py
 "
 
-echo "Training complete. Outputs saved to Google Drive under: $DRIVE_DIR"
+echo "Training complete. Outputs saved to Google Drive under: $PROJECT_DIR"
