@@ -2,6 +2,7 @@
 
 import csv
 import logging
+import time
 import torch
 from tqdm.auto import tqdm
 
@@ -27,6 +28,8 @@ def train_unet(model, train_folder, train_dataloader, noise_scheduler, optimizer
 
     cur_step = len(losses)
     end_epoch = start_epoch + num_epochs
+
+    training_start_time = time.perf_counter()
 
     for epoch in range(start_epoch, end_epoch, 1):
         for x, y in tqdm(train_dataloader, ncols=100):
@@ -84,3 +87,7 @@ def train_unet(model, train_folder, train_dataloader, noise_scheduler, optimizer
                                                 current_epoch=epoch, 
                                                 losses=losses, 
                                                 noise_scheduler=noise_scheduler)
+
+    training_time = time.perf_counter() - training_start_time
+    logger.info(f"Total training time: {training_time}")
+    logger.info(f"Average time per epoch: {training_time / num_epochs}")

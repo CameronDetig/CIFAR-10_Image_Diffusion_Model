@@ -2,6 +2,10 @@
 # Need to push changes to github first before running this 
 # as it will clone the repo onto the virtual machine.
 
+# Can pass in the name of the GPU type you want to use (defaults to T4)
+# Usage:
+# ./scripts/train_on_colab.sh T4
+
 # Make the script stop on errors instead of continuing
 set -euo pipefail
 
@@ -9,7 +13,7 @@ set -euo pipefail
 export MSYS_NO_PATHCONV=1
 
 SESSION="cifar-train"
-GPU="T4"
+GPU="${1:-T4}"
 REPO_URL="https://github.com/CameronDetig/CIFAR-10_Image_Diffusion_Model.git"
 REPO_DIR="/content/repo"
 PROJECT_DIR="/content/drive/MyDrive/CIFAR-10_Image_Diffusion_Model"

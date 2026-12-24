@@ -56,8 +56,7 @@ if config.get_model_compiled():
 
 
 model, optimizer, last_epoch, losses, loss_fn_name, noise_scheduler = checkpointing.load_checkpoint_for_training(filepath=resume_checkpoint_path, 
-                                                                                                                        model=model, 
-                                                                                                                        optimizer=config.build_optimizer(model))
+                                                                                                                 model=model)
 
 # Save the resume.yml config file to the training run dir
 ROOT = Path(__file__).resolve().parents[2]

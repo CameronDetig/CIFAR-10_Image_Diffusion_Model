@@ -5,6 +5,7 @@ import torch
 from diffusers import DDPMScheduler
 
 from diffusion_model.utils.device import get_device
+from diffusion_model import config
 
 
 def save_checkpoint_for_training(filepath, model, optimizer, current_epoch, losses, loss_fn_name, noise_scheduler):
@@ -28,6 +29,7 @@ def save_checkpoint_for_training(filepath, model, optimizer, current_epoch, loss
     checkpoint = {
         'last_epoch': current_epoch,
         'model_state_dict': model.state_dict(),
+        'optimizer_name': type(optimizer).__name__,
         'optimizer_state_dict': optimizer.state_dict(),
         'losses': losses,
         'loss_function_name': loss_fn_name,
@@ -38,21 +40,19 @@ def save_checkpoint_for_training(filepath, model, optimizer, current_epoch, loss
     print(f"Checkpoint saved to: {filepath}")
 
 
-def load_checkpoint_for_training(filepath, model, optimizer):
+def load_checkpoint_for_training(filepath, model):
     """
     Loads a saved checkpoint and resumes training state. 
-    Caller must pass in an existing model and optimizer.
 
     Args:
         filepath (str): The path to the saved checkpoint file
         model: The neural network model
-        optimizer (torch.optim.Optimizer): The same optimizer structure/class used for saving
 
     Returns:
         model, optimizer, epoch, losses, loss_fn_name, noise_scheduler
 
     Example Usage:
-        net, optimizer, start_epoch, losses, loss_fn_name, noise_scheduler = load_checkpoint_for_training('model_path', model, optimizer)
+        net, optimizer, start_epoch, losses, loss_fn_name, noise_scheduler = load_checkpoint_for_training('model_path', model)
     """
 
     device = get_device()
@@ -61,6 +61,10 @@ def load_checkpoint_for_training(filepath, model, optimizer):
 
     model.load_state_dict(checkpoint['model_state_dict'])
     model.to(device)
+
+    # Use the optimizer_name loaded from the checkpoint to build the optimizer. 
+    # The learning rate for it gets set by the load_state_dict
+    optimizer = config.build_optimizer(model, optim_name=checkpoint["optimizer_name"])
     optimizer.load_state_dict(checkpoint['optimizer_state_dict'])
 
     # Set the model to training mode

@@ -93,13 +93,13 @@ def get_loss_function(loss_function_name = config_train["loss_function"]):
     return loss_functions[loss_function_name]
 
 
-def build_optimizer(model):
+def build_optimizer(model, optim_name=config_train["optimizer"]["name"]):
     optimizers = {
-        "adam": torch.optim.Adam,
-        "sgd": torch.optim.SGD
+        "Adam": torch.optim.Adam,
+        "SGD": torch.optim.SGD
     }
 
-    optim_class = optimizers[config_train["optimizer"]["name"]]
+    optim_class = optimizers[optim_name]
 
     return optim_class(model.parameters(), lr=config_train["optimizer"]["learning_rate"])
 
