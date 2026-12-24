@@ -14,13 +14,13 @@ from diffusion_model import config
 
 # Parser for the "--environment" argument that sets whether this is running locally or on colab
 # defaults to local, set to "colab" if running on colab
-parser = argparse.ArgumentParser(description="Arguments for training")
+parser = argparse.ArgumentParser(description="Argument for training environment")
 parser.add_argument("--environment", type=str, default="local")
 environment = parser.parse_args().environment
 
 # Make a folder for the training run's files
 cur_time = datetime.now().strftime("%Y-%m-%d_%H-%M-%S")
-training_dir = config.get_path(key="training", dir_prefix=environment) / f"training_run_{cur_time}"
+training_dir = config.get_path(key="training", environment=environment) / f"training_run_{cur_time}"
 training_dir.mkdir(parents=True, exist_ok=False)
 
 # Create the subfolders
@@ -60,7 +60,7 @@ losses = []
 # train the model
 train_unet(model=model, 
            train_folder = training_dir,
-           train_dataloader = config.build_data_loader(), 
+           train_dataloader = config.build_data_loader(environment=environment), 
            noise_scheduler = config.build_noise_scheduler(), 
            optimizer = config.build_optimizer(model), 
            loss_fn_name = config.get_loss_function_name(), 

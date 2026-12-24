@@ -6,7 +6,7 @@
 # output_dir:   "/content/drive/MyDrive/CIFAR-10_Image_Diffusion_Model/outputs"
 # training_dir: "/content/drive/MyDrive/CIFAR-10_Image_Diffusion_Model/training"
 
-dir_prefix:
+environment:
   local: ~/Projects
   colab: /content/drive/MyDrive
 project_directory: CIFAR-10_Image_Diffusion_Model

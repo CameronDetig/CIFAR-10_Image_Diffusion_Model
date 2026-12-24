@@ -15,13 +15,13 @@ config_train = yaml.safe_load((ROOT / "configs" / "train.yml").read_text())
 config_resume = yaml.safe_load((ROOT / "configs" / "resume.yml").read_text())
 
 # -------------- train.yml config settings -----------
-def get_path(key: str, dir_prefix = "local") -> Path:
+def get_path(key: str, environment = "local") -> Path:
     """Return the config defined path for the requested key."""
 
     try:
-        prefix = config_train["dir_prefix"][dir_prefix]
+        prefix = config_train["environment"][environment]
     except:
-        raise ValueError(f"directory prefix '{dir_prefix}' not found in the config file.")
+        raise ValueError(f"environment '{environment}' not found in the config file.")
 
     if key not in config_train["subfolders"]:
         raise ValueError(f"subfolder '{key}' not found in the config file.")
@@ -47,7 +47,7 @@ def get_model_compiled():
     return config_train["model_compiled"]
 
 
-def load_data():
+def load_data(environment = "local"):
     """Load the train and test CIFAR-10 dataset splits
 
     Available here: https://cave.cs.toronto.edu/kriz/cifar.html
@@ -56,7 +56,7 @@ def load_data():
     returns:
         dataset of images and labels"""
 
-    cifar_10_dir = get_path("datasets") / "cifar_10"
+    cifar_10_dir = get_path("datasets", environment=environment) / "cifar_10"
 
     # If the dataset already exists in that dir it will just load it
     cifar_train = torchvision.datasets.CIFAR10(root=cifar_10_dir, 
@@ -68,9 +68,9 @@ def load_data():
     return ConcatDataset([cifar_train, cifar_test])
 
 
-def build_data_loader():
+def build_data_loader(environment = "local"):
     """Load the dataset and return a DataLoader object using the settings from the config."""
-    dataset = load_data()
+    dataset = load_data(environment)
 
     return DataLoader(dataset, batch_size=config_train["dataloader"]["batch_size"], shuffle=config_train["dataloader"]["shuffle"])
 

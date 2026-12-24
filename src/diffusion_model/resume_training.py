@@ -1,5 +1,6 @@
 """Script for resuming a training run from an existing checkpoint .pth file"""
 
+import argparse
 import logging
 import torch
 import shutil
@@ -11,6 +12,12 @@ from diffusion_model.training.train import train_unet
 from diffusion_model.model import ClassConditionedUnet
 from diffusion_model.utils.device import get_device
 from diffusion_model import config
+
+# Parser for the "--environment" argument that sets whether this is running locally or on colab
+# defaults to local, set to "colab" if running on colab
+parser = argparse.ArgumentParser(description="Argument for training environment")
+parser.add_argument("--environment", type=str, default="local")
+environment = parser.parse_args().environment
 
 resume_checkpoint_path = config.get_resume_checkpoint_path()
 resume_training_folder = resume_checkpoint_path.parent.parent
@@ -63,7 +70,7 @@ torch.set_float32_matmul_precision('high')
 # train the model
 train_unet(model=model, 
            train_folder = resume_training_folder,
-           train_dataloader = config.build_data_loader(), 
+           train_dataloader = config.build_data_loader(environment=environment), 
            noise_scheduler = noise_scheduler, 
            optimizer = optimizer, 
            loss_fn_name = loss_fn_name, 
