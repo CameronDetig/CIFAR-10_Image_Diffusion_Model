@@ -15,10 +15,19 @@ config_train = yaml.safe_load((ROOT / "configs" / "train.yml").read_text())
 config_resume = yaml.safe_load((ROOT / "configs" / "resume.yml").read_text())
 
 # -------------- train.yml config settings -----------
-def get_path(key: str) -> Path:
+def get_path(key: str, dir_prefix = "local") -> Path:
     """Return the config defined path for the requested key."""
 
-    directory = Path(config_train[key]).expanduser()
+    try:
+        prefix = config_train["dir_prefix"][dir_prefix]
+    except:
+        raise ValueError(f"directory prefix '{dir_prefix}' not found in the config file.")
+
+    if key not in config_train["subfolders"]:
+        raise ValueError(f"subfolder '{key}' not found in the config file.")
+
+    # Build the full directory path
+    directory = Path(prefix + "/" + config_train["project_directory"] + "/" + key).expanduser()
     directory.mkdir(parents=True, exist_ok=True)
 
     return directory
@@ -47,7 +56,7 @@ def load_data():
     returns:
         dataset of images and labels"""
 
-    cifar_10_dir = get_path("dataset_dir") / "cifar_10"
+    cifar_10_dir = get_path("datasets") / "cifar_10"
 
     # If the dataset already exists in that dir it will just load it
     cifar_train = torchvision.datasets.CIFAR10(root=cifar_10_dir, 

@@ -5,13 +5,13 @@ import torch
 from datetime import datetime
 
 from diffusion_model.utils.device import get_device
-from diffusion_model.config import get_path, get_classes_list
+from diffusion_model import config
 from matplotlib import pyplot as plt
 from tqdm.auto import tqdm # For console status bars
 from torchvision.utils import save_image
 
 device = get_device()
-classes_list = get_classes_list()
+classes_list = config.get_classes_list()
 
 
 def sampling_loop(model, noise_scheduler, x, y):

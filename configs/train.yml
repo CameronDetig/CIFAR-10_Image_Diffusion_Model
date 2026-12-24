@@ -2,9 +2,15 @@
 # output_dir:   "~/Projects/CIFAR-10_Image_Diffusion_Model/outputs"
 # training_dir: "~/Projects/CIFAR-10_Image_Diffusion_Model/training"
 
-dataset_dir:  "/content/drive/MyDrive/CIFAR-10_Image_Diffusion_Model/datasets"
-output_dir:   "/content/drive/MyDrive/CIFAR-10_Image_Diffusion_Model/outputs"
-training_dir: "/content/drive/MyDrive/CIFAR-10_Image_Diffusion_Model/training"
+# dataset_dir:  "/content/drive/MyDrive/CIFAR-10_Image_Diffusion_Model/datasets"
+# output_dir:   "/content/drive/MyDrive/CIFAR-10_Image_Diffusion_Model/outputs"
+# training_dir: "/content/drive/MyDrive/CIFAR-10_Image_Diffusion_Model/training"
+
+dir_prefix:
+  local: ~/Projects
+  colab: /content/drive/MyDrive
+project_directory: CIFAR-10_Image_Diffusion_Model
+subfolders: ["datasets", "outputs", "training"]
 
 classes_list: ['plane', 'car', 'bird', 'cat', 'deer', 'dog', 'frog', 'horse', 'ship', 'truck']
 

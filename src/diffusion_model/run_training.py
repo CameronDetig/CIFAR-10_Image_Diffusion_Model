@@ -1,5 +1,6 @@
 """Script for starting a training run"""
 
+import argparse
 import logging
 import torch
 import shutil
@@ -11,9 +12,15 @@ from diffusion_model.model import ClassConditionedUnet
 from diffusion_model.utils.device import get_device
 from diffusion_model import config
 
+# Parser for the "--environment" argument that sets whether this is running locally or on colab
+# defaults to local, set to "colab" if running on colab
+parser = argparse.ArgumentParser(description="Arguments for training")
+parser.add_argument("--environment", type=str, default="local")
+environment = parser.parse_args().environment
+
 # Make a folder for the training run's files
 cur_time = datetime.now().strftime("%Y-%m-%d_%H-%M-%S")
-training_dir = config.get_path("training_dir") / f"training_run_{cur_time}"
+training_dir = config.get_path(key="training", dir_prefix=environment) / f"training_run_{cur_time}"
 training_dir.mkdir(parents=True, exist_ok=False)
 
 # Create the subfolders

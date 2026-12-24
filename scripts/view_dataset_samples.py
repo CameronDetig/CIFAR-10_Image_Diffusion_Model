@@ -1,12 +1,13 @@
 """View some samples from the dataset"""
 
+from datetime import datetime
 from torch.utils.data import DataLoader
 from matplotlib import pyplot as plt
-from diffusion_model.config import get_path, get_classes_list, load_data
 
-dataset = load_data()
+from diffusion_model import config
 
-classes_list = get_classes_list()
+dataset = config.load_data()
+classes_list = config.get_classes_list()
 
 # Feed it into a dataloader
 example_dataloader = DataLoader(dataset, batch_size=8, shuffle=True)
@@ -26,10 +27,13 @@ for ax, image, label in zip(axes.flat, x, y):
     ax.axis("off")
 
 fig.tight_layout()
+
+cur_time = datetime.now().strftime("%Y-%m-%d_%H-%M-%S")
+
 # Save the images to the output directory
-output_dir = get_path("output_dir")
+output_dir = config.get_path("outputs")
 output_dir.mkdir(parents=True, exist_ok=True)
-save_path = output_dir / "dataset_samples.png"
+save_path = output_dir / f"dataset_samples_{cur_time}.png"
 fig.savefig(save_path, dpi=150)
 print("\nImage saved to: ", str(save_path))
 

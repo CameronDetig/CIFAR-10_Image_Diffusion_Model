@@ -61,7 +61,7 @@ colab ssh -s "$SESSION" -- "
 echo "Running training..."
 colab ssh -s "$SESSION" -- "
     cd '$REPO_DIR'
-    uv run python src/diffusion_model/run_training.py
+    uv run python src/diffusion_model/run_training.py --environment colab
 "
 
 echo "Training complete. Outputs saved to Google Drive under: $PROJECT_DIR"
