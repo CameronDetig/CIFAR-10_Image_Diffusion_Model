@@ -35,7 +35,7 @@ def train_unet(model, train_folder, train_dataloader, noise_scheduler, optimizer
             x = x.to(device) * 2 - 1 # Data on the GPU (mapped to (-1, 1))
             y = y.to(device)
             noise = torch.randn_like(x)
-            timesteps = torch.randint(0, 999, (x.shape[0],)).long().to(device)
+            timesteps = torch.randint(0, noise_scheduler.config.num_train_timesteps, (x.shape[0],))
             noisy_x = noise_scheduler.add_noise(x, noise, timesteps)
 
             # Get the model prediction
@@ -75,7 +75,7 @@ def train_unet(model, train_folder, train_dataloader, noise_scheduler, optimizer
         with open(csv_path, "a", newline="") as f:
             writer = csv.writer(f)
             for i in range(cur_step, len(losses)):
-                writer.writerow([i, epoch, losses[i]])
+                writer.writerow([i, epoch, round(losses[i], 6)]) # round to 6 decimal places
             cur_step = len(losses)
 
     # At the end of training, save out the inference version of the model that just doesn't include the optimizer info to keep the file small
