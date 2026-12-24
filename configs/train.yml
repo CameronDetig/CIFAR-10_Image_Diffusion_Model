@@ -28,7 +28,7 @@ optimizer:
   name: "Adam"
   learning_rate: 0.0002
 
-num_epochs: 1
+num_epochs: 100
 
 # compiled models are only supported on Linux
-model_compiled: False
+model_compiled: True
