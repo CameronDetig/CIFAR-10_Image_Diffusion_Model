@@ -5,6 +5,7 @@ import logging
 import time
 import torch
 from tqdm.auto import tqdm
+from matplotlib import pyplot as plt
 
 from diffusion_model import config
 from diffusion_model.utils.device import get_device
@@ -30,8 +31,12 @@ def train_unet(model, train_folder, train_dataloader, noise_scheduler, optimizer
     end_epoch = start_epoch + num_epochs
 
     training_start_time = time.perf_counter()
+    epoch_times = []
+    epoch_losses = []
 
     for epoch in range(start_epoch, end_epoch, 1):
+        epoch_start_time = time.perf_counter()
+
         for x, y in tqdm(train_dataloader, ncols=100):
 
             # Get some data and prepare the corrupted version
@@ -55,12 +60,24 @@ def train_unet(model, train_folder, train_dataloader, noise_scheduler, optimizer
             # Store the loss for later
             losses.append(loss.item())
 
-        # Print out the average of the last 100 loss values to get an idea of progress
+        epoch_time = time.perf_counter() - epoch_start_time
+        epoch_times.append(epoch_time)
+
+        epoch_losses.append(sum(losses[-len(train_dataloader):]) / len(train_dataloader))
+        fig, ax = plt.subplots()
+        ax.plot(range(start_epoch, epoch+1), epoch_losses, marker="o")
+        ax.set_xlabel("Epoch")
+        ax.set_ylabel("Average Loss")
+        ax.set_yscale("log")
+        fig.savefig(train_folder/"logs"/f"loss_chart_starting_at_epoch_{start_epoch}.png")
+        plt.close(fig)
+
+        # Print out the average of the last 100 loss values to get a visual to guage progress
         if len(losses) >= 100:
             avg_loss = sum(losses[-100:]) / 100
         else:
             avg_loss = sum(losses) / len(losses)
-        logger.info(f'Finished epoch {epoch}. Average of the last 100 loss values: {avg_loss:05f}')
+        logger.info(f'Finished epoch {epoch} in {epoch_time:.2f} seconds. Average of the last 100 loss values: {avg_loss:05f}')
 
         # every 10 epochs and the first / last epoch, save the model and generate a set of images to view progress
         if epoch % 10 == 0 or epoch == start_epoch or epoch == end_epoch-1:
@@ -72,9 +89,12 @@ def train_unet(model, train_folder, train_dataloader, noise_scheduler, optimizer
                                                        loss_fn_name=loss_fn_name,
                                                        noise_scheduler=noise_scheduler)
 
-            generate.generate_all_classes(model=model, noise_scheduler=noise_scheduler, output_path=train_folder/"generations"/f"generated_all_classes_epoch_{epoch}.png")
+            generate.generate_all_classes(model=model, 
+                                          noise_scheduler=noise_scheduler, 
+                                          output_path=train_folder/"generations"/f"generated_all_classes_epoch_{epoch}.png")
 
-        # Write out all the losses from the last epoch
+
+        # Write out all the losses from the last epoch to the csv
         with open(csv_path, "a", newline="") as f:
             writer = csv.writer(f)
             for i in range(cur_step, len(losses)):
@@ -89,5 +109,7 @@ def train_unet(model, train_folder, train_dataloader, noise_scheduler, optimizer
                                                 noise_scheduler=noise_scheduler)
 
     training_time = time.perf_counter() - training_start_time
-    logger.info(f"Total training time: {training_time}")
-    logger.info(f"Average time per epoch: {training_time / num_epochs}")
+    hours, remainder = divmod(training_time, 60*60)
+    minutes, seconds = divmod(remainder, 60)
+    logger.info(f"Total training time: {training_time:.2f} seconds. (hr: {hours:.0f}, min: {minutes:.0f}, sec: {seconds:.2f})")
+    logger.info(f"Average time per epoch: {(sum(epoch_times) / len(epoch_times)):.2f} seconds")

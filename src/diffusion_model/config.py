@@ -6,7 +6,7 @@ from diffusers import DDPMScheduler
 from pathlib import Path
 import torch
 from torch import nn
-from torch.utils.data import ConcatDataset, DataLoader
+from torch.utils.data import ConcatDataset, DataLoader, Subset
 
 
 # Load the config file
@@ -60,9 +60,9 @@ def load_data(environment = "local"):
 
     # If the dataset already exists in that dir it will just load it
     cifar_train = torchvision.datasets.CIFAR10(root=cifar_10_dir, 
-                                            train=True, download=True, transform=torchvision.transforms.ToTensor())
+                                               train=True, download=True, transform=torchvision.transforms.ToTensor())
     cifar_test = torchvision.datasets.CIFAR10(root=cifar_10_dir, 
-                                            train=False, download=True, transform=torchvision.transforms.ToTensor())
+                                              train=False, download=True, transform=torchvision.transforms.ToTensor())
 
     # combine the training and test sets
     return ConcatDataset([cifar_train, cifar_test])
@@ -71,6 +71,10 @@ def load_data(environment = "local"):
 def build_data_loader(environment = "local"):
     """Load the dataset and return a DataLoader object using the settings from the config."""
     dataset = load_data(environment)
+
+    # If True, only use a small number of training samples instead of the full dataset
+    if config_train["dataloader"]["small_testing_set"]:
+        dataset = Subset(dataset, range(512))
 
     return DataLoader(dataset, batch_size=config_train["dataloader"]["batch_size"], shuffle=config_train["dataloader"]["shuffle"])
 

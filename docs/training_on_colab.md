@@ -6,3 +6,13 @@ The colab CLI is needed for this:
 https://github.com/googlecolab/google-colab-cli
 
 It is set up to mount your google drive so output files get saved there instead of in the ephemeral virtual machine.
+
+You can pass in the GPU you want to use
+
+```
+# Default to T4
+./scripts/train_on_colab.sh 
+
+# Defining a specific GPU
+./scripts/train_on_colab.sh L4
+```

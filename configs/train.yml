@@ -15,8 +15,9 @@ subfolders: ["datasets", "outputs", "training"]
 classes_list: ['plane', 'car', 'bird', 'cat', 'deer', 'dog', 'frog', 'horse', 'ship', 'truck']
 
 dataloader:
-  batch_size: 256
+  batch_size: 128
   shuffle: True
+  small_testing_set: True   # When True, just uses a very small subset of the dataset for testing the training system.
 
 noise_scheduler:
   num_train_timesteps: 1000
@@ -31,4 +32,4 @@ optimizer:
 num_epochs: 100
 
 # compiled models are only supported on Linux
-model_compiled: True
+model_compiled: False
