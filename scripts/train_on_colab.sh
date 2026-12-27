@@ -36,12 +36,6 @@ colab drivemount -s "$SESSION" /content/drive
 colab ssh -s "$SESSION" -- "mountpoint -q /content/drive" || { echo "Drive is not mounted, aborting."; exit 1; }
 
 echo "Setting up uv"
-# colab ssh -s "$SESSION" -- "
-#     set -e
-#     if ! command -v uv >/dev/null 2>&1; then
-#         curl -LsSf https://astral.sh/uv/install.sh | sh
-#     fi
-# "
 colab ssh -s "$SESSION" -- "
     set -eo pipefail
     curl -LsSf https://astral.sh/uv/install.sh | env UV_INSTALL_DIR=/usr/local/bin sh

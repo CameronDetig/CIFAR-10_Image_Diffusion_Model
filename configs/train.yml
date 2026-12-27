@@ -1,11 +1,3 @@
-# dataset_dir:  "~/Projects/CIFAR-10_Image_Diffusion_Model/datasets"
-# output_dir:   "~/Projects/CIFAR-10_Image_Diffusion_Model/outputs"
-# training_dir: "~/Projects/CIFAR-10_Image_Diffusion_Model/training"
-
-# dataset_dir:  "/content/drive/MyDrive/CIFAR-10_Image_Diffusion_Model/datasets"
-# output_dir:   "/content/drive/MyDrive/CIFAR-10_Image_Diffusion_Model/outputs"
-# training_dir: "/content/drive/MyDrive/CIFAR-10_Image_Diffusion_Model/training"
-
 environment:
   local: ~/Projects
   colab: /content/drive/MyDrive
@@ -15,9 +7,9 @@ subfolders: ["datasets", "outputs", "training"]
 classes_list: ['plane', 'car', 'bird', 'cat', 'deer', 'dog', 'frog', 'horse', 'ship', 'truck']
 
 dataloader:
-  batch_size: 128
+  batch_size: 256
   shuffle: True
-  small_testing_set: True   # When True, just uses a very small subset of the dataset for testing the training system.
+  small_testing_set: False   # When True, just uses a very small subset of the dataset for testing the training system.
 
 noise_scheduler:
   num_train_timesteps: 1000
@@ -32,4 +24,4 @@ optimizer:
 num_epochs: 100
 
 # compiled models are only supported on Linux
-model_compiled: False
+model_compiled: True
