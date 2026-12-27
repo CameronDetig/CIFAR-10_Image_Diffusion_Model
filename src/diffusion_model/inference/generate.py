@@ -1,7 +1,9 @@
 """Functions to generate images."""
 
+import logging
 import torch
 
+from pathlib import Path
 from datetime import datetime
 
 from diffusion_model.utils.device import get_device
@@ -38,6 +40,57 @@ def sampling_loop(model, noise_scheduler, x, y):
         x = noise_scheduler.step(residual, t, x).prev_sample
 
     return x
+
+def generate_batch(model, noise_scheduler, output_dir, num_images=60, batch_size=20):
+    """Batch generate many images."""
+
+    # Set a minimum of one image per class
+    if num_images < 10:
+        num_images = 10
+
+    output_dir = Path(output_dir)
+    output_dir.mkdir(parents=True, exist_ok=True)
+
+    # use an equal number of images per class. May be less than num_images passed in
+    labels = torch.arange(10).repeat(num_images // 10)
+
+    # Build list of the paths for each image file
+    image_paths = []
+    for i, label in enumerate(labels.tolist()):
+        image_paths.append(output_dir / f"{i:05d}_{classes_list[label]}.png")
+
+    # In case the batch generation was interrupted and restarted
+    # Build list of image paths that haven't been generated yet
+    missing = []
+    for i, path in enumerate(image_paths):
+        if not path.exists():
+            missing.append(i)
+
+    logger = logging.getLogger(__name__)
+    logger.info(f"Number images requested: {len(labels)}, still left to generate: {len(missing)}")
+
+    # If all the images already exist, just return
+    if not missing:
+        return
+
+    # Loop through the missing images and generate them in batches
+    for idx in torch.tensor(missing).split(batch_size):
+        y = labels[idx].to(device)
+
+        # Prepare random x to start from, plus some desired labels y
+        x = torch.randn(len(idx), 3, 32, 32).to(device)
+
+        # Generate the images
+        x = sampling_loop(model, noise_scheduler, x, y)
+
+        images = x.detach().cpu().clip(-1, 1)
+
+        # Save out the images
+        for i, image in zip(idx.tolist(), images):
+            save_image(image, 
+                        image_paths[i], 
+                        normalize=True, 
+                        value_range=(-1,1))
 
 
 def generate_all_classes(model, noise_scheduler, output_path):

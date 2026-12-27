@@ -12,6 +12,14 @@ from diffusion_model.utils.device import get_device
 from diffusion_model.inference import generate, model_loading
 from diffusion_model.training import checkpointing
 
+def seconds_to_HMS(seconds):
+    """Convert seconds into hours, minutes, seconds"""
+    hours, remainder = divmod(seconds, 60*60)
+    minutes, seconds_rem = divmod(remainder, 60)
+
+    return hours, minutes, seconds_rem
+
+
 
 def train_unet(model, train_folder, train_dataloader, noise_scheduler, optimizer, loss_fn_name, losses, num_epochs, start_epoch=1):
     """Training loop for the unet model"""
@@ -62,7 +70,10 @@ def train_unet(model, train_folder, train_dataloader, noise_scheduler, optimizer
 
         epoch_time = time.perf_counter() - epoch_start_time
         epoch_times.append(epoch_time)
+        hours, minutes, seconds = seconds_to_HMS(epoch_time)
+        logger.info(f"Epoch time: {epoch_time:.2f} seconds. (hr: {hours:.0f}, min: {minutes:.0f}, sec: {seconds:.2f})")
 
+        # Generate a chart of the loss values
         epoch_losses.append(sum(losses[-len(train_dataloader):]) / len(train_dataloader))
         fig, ax = plt.subplots()
         ax.plot(range(start_epoch, epoch+1), epoch_losses, marker="o")
@@ -77,7 +88,8 @@ def train_unet(model, train_folder, train_dataloader, noise_scheduler, optimizer
             avg_loss = sum(losses[-100:]) / 100
         else:
             avg_loss = sum(losses) / len(losses)
-        logger.info(f'Finished epoch {epoch} in {epoch_time:.2f} seconds. Average of the last 100 loss values: {avg_loss:05f}')
+
+        logger.info(f'Average of the last 100 loss values: {avg_loss:05f}')
 
         # every 10 epochs and the first / last epoch, save the model and generate a set of images to view progress
         if epoch % 10 == 0 or epoch == start_epoch or epoch == end_epoch-1:
@@ -108,8 +120,7 @@ def train_unet(model, train_folder, train_dataloader, noise_scheduler, optimizer
                                                 losses=losses, 
                                                 noise_scheduler=noise_scheduler)
 
-    training_time = time.perf_counter() - training_start_time
-    hours, remainder = divmod(training_time, 60*60)
-    minutes, seconds = divmod(remainder, 60)
-    logger.info(f"Total training time: {training_time:.2f} seconds. (hr: {hours:.0f}, min: {minutes:.0f}, sec: {seconds:.2f})")
+    training_time_seconds = time.perf_counter() - training_start_time
+    hours, minutes, seconds = seconds_to_HMS(training_time_seconds)
+    logger.info(f"Total training time: {training_time_seconds:.2f} seconds. (hr: {hours:.0f}, min: {minutes:.0f}, sec: {seconds:.2f})")
     logger.info(f"Average time per epoch: {(sum(epoch_times) / len(epoch_times)):.2f} seconds")
