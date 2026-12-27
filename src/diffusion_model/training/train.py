@@ -7,18 +7,9 @@ import torch
 from tqdm.auto import tqdm
 from matplotlib import pyplot as plt
 
-from diffusion_model import config
-from diffusion_model.utils.device import get_device
+from diffusion_model import config, utilities
 from diffusion_model.inference import generate, model_loading
 from diffusion_model.training import checkpointing
-
-def seconds_to_HMS(seconds):
-    """Convert seconds into hours, minutes, seconds"""
-    hours, remainder = divmod(seconds, 60*60)
-    minutes, seconds_rem = divmod(remainder, 60)
-
-    return hours, minutes, seconds_rem
-
 
 
 def train_unet(model, train_folder, train_dataloader, noise_scheduler, optimizer, loss_fn_name, losses, num_epochs, start_epoch=1):
@@ -26,7 +17,7 @@ def train_unet(model, train_folder, train_dataloader, noise_scheduler, optimizer
 
     loss_fn = config.get_loss_function(loss_fn_name)
 
-    device = get_device()
+    device = utilities.get_device()
     logger = logging.getLogger(__name__)
     csv_path = train_folder/"logs"/f"losses_starting_at_epoch_{start_epoch}.csv"
 
@@ -70,7 +61,7 @@ def train_unet(model, train_folder, train_dataloader, noise_scheduler, optimizer
 
         epoch_time = time.perf_counter() - epoch_start_time
         epoch_times.append(epoch_time)
-        hours, minutes, seconds = seconds_to_HMS(epoch_time)
+        hours, minutes, seconds = utilities.seconds_to_HMS(epoch_time)
         logger.info(f"Epoch time: {epoch_time:.2f} seconds. (hr: {hours:.0f}, min: {minutes:.0f}, sec: {seconds:.2f})")
 
         # Generate a chart of the loss values
@@ -121,6 +112,6 @@ def train_unet(model, train_folder, train_dataloader, noise_scheduler, optimizer
                                                 noise_scheduler=noise_scheduler)
 
     training_time_seconds = time.perf_counter() - training_start_time
-    hours, minutes, seconds = seconds_to_HMS(training_time_seconds)
+    hours, minutes, seconds = utilities.seconds_to_HMS(training_time_seconds)
     logger.info(f"Total training time: {training_time_seconds:.2f} seconds. (hr: {hours:.0f}, min: {minutes:.0f}, sec: {seconds:.2f})")
     logger.info(f"Average time per epoch: {(sum(epoch_times) / len(epoch_times)):.2f} seconds")

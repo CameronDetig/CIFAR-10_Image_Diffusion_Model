@@ -4,7 +4,7 @@ import torch
 
 from diffusers import DDPMScheduler
 from diffusion_model.model import ClassConditionedUnet
-from diffusion_model.utils.device import get_device
+from diffusion_model import utilities
 
 
 def save_checkpoint_for_inference(filepath, model, current_epoch, losses, noise_scheduler):
@@ -43,7 +43,7 @@ def load_checkpoint_for_inference(filepath, model_class=ClassConditionedUnet):
         loaded_model, noise_scheduler = load_checkpoint_for_inference("<model_path>", ClassConditionedUnet)
     """
 
-    device = get_device()
+    device = utilities.get_device()
 
     # Load the checkpoint file
     checkpoint = torch.load(filepath, map_location=device)

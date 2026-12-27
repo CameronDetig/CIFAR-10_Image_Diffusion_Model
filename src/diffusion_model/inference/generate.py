@@ -2,17 +2,18 @@
 
 import logging
 import torch
+import time
 
 from pathlib import Path
 from datetime import datetime
 
-from diffusion_model.utils.device import get_device
+from diffusion_model import utilities
 from diffusion_model import config
 from matplotlib import pyplot as plt
 from tqdm.auto import tqdm # For console status bars
 from torchvision.utils import save_image
 
-device = get_device()
+device = utilities.get_device()
 classes_list = config.get_classes_list()
 
 
@@ -43,6 +44,8 @@ def sampling_loop(model, noise_scheduler, x, y):
 
 def generate_batch(model, noise_scheduler, output_dir, num_images=60, batch_size=20):
     """Batch generate many images."""
+
+    start_time = time.perf_counter()
 
     # Set a minimum of one image per class
     if num_images < 10:
@@ -91,6 +94,10 @@ def generate_batch(model, noise_scheduler, output_dir, num_images=60, batch_size
                         image_paths[i], 
                         normalize=True, 
                         value_range=(-1,1))
+
+    total_time = time.perf_counter() - start_time
+    hours, minutes, seconds = utilities.seconds_to_HMS(total_time)
+    logger.info(f"Batch generation complete in {total_time:.2f} seconds. (hr: {hours:.0f}, min: {minutes:.0f}, sec: {seconds:.2f})")
 
 
 def generate_all_classes(model, noise_scheduler, output_path):

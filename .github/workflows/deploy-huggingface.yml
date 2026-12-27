@@ -8,7 +8,7 @@ on:
     branches:
       - main
     paths:
-      - 'space/**'  # Only trigger when the space folder changes
+      - 'hf_space/**'  # Only trigger when the hf_space folder changes
   workflow_dispatch:  # Allow manual trigger
 
 jobs:

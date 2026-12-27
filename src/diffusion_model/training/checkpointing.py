@@ -4,7 +4,7 @@ import torch
 
 from diffusers import DDPMScheduler
 
-from diffusion_model.utils.device import get_device
+from diffusion_model import utilities
 from diffusion_model import config
 
 
@@ -55,7 +55,7 @@ def load_checkpoint_for_training(filepath, model):
         net, optimizer, start_epoch, losses, loss_fn_name, noise_scheduler = load_checkpoint_for_training('model_path', model)
     """
 
-    device = get_device()
+    device = utilities.get_device()
 
     checkpoint = torch.load(filepath, map_location=device)
 

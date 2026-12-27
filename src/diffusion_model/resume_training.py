@@ -10,7 +10,7 @@ from pathlib import Path
 from diffusion_model.training import checkpointing
 from diffusion_model.training.train import train_unet
 from diffusion_model.model import ClassConditionedUnet
-from diffusion_model.utils.device import get_device
+from diffusion_model import utilities
 from diffusion_model import config
 
 # Parser for the "--environment" argument that sets whether this is running locally or on colab
@@ -46,7 +46,7 @@ logger.info(f"Checkpoint to resume from: {resume_checkpoint_path}")
 logger.info(f"Number of epochs to add: {resume_num_epochs}")
 
 
-device = get_device()
+device = utilities.get_device()
 
 # make the model
 model = ClassConditionedUnet().to(device)

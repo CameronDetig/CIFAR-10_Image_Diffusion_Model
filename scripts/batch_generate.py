@@ -26,4 +26,6 @@ model, noise_scheduler = load_checkpoint_for_inference(filepath=model_path)
 
 generate.generate_batch(model, 
                         noise_scheduler, 
-                        output_dir=batch_output_dir)
+                        output_dir=batch_output_dir,
+                        num_images=200,
+                        batch_size=100)

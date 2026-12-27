@@ -2,11 +2,11 @@
 
 import torch
 
-from diffusion_model.utils.device import get_device
+from diffusion_model import utilities
 from diffusers import UNet2DModel
 from torch import nn
 
-device = get_device()
+device = utilities.get_device()
 print(f'Using device: {device}')
 
 
