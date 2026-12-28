@@ -47,11 +47,15 @@ def get_model_compiled():
     return config_train["model_compiled"]
 
 
-def load_data(environment = "local"):
+def load_data(environment = "local", img_transform=torchvision.transforms.ToTensor()):
     """Load the train and test CIFAR-10 dataset splits
 
     Available here: https://cave.cs.toronto.edu/kriz/cifar.html
     Save it to "~/Projects/CIFAR-10_Image_Diffusion_Model/datasets/cifar_10"
+
+    img_transform defines how the images are loaded in.
+        ToTensor maps pixel values to 0-1
+        PILToTensor maps pixel values to 0-255
     
     returns:
         dataset of images and labels"""
@@ -60,9 +64,9 @@ def load_data(environment = "local"):
 
     # If the dataset already exists in that dir it will just load it
     cifar_train = torchvision.datasets.CIFAR10(root=cifar_10_dir, 
-                                               train=True, download=True, transform=torchvision.transforms.ToTensor())
+                                               train=True, download=True, transform=img_transform)
     cifar_test = torchvision.datasets.CIFAR10(root=cifar_10_dir, 
-                                              train=False, download=True, transform=torchvision.transforms.ToTensor())
+                                              train=False, download=True, transform=img_transform)
 
     # combine the training and test sets
     return ConcatDataset([cifar_train, cifar_test])
