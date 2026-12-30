@@ -9,7 +9,7 @@ classes_list: ['plane', 'car', 'bird', 'cat', 'deer', 'dog', 'frog', 'horse', 's
 dataloader:
   batch_size: 256
   shuffle: True
-  small_testing_set: False   # When True, just uses a very small subset of the dataset for testing the training system.
+  small_testing_set: True   # When True, just uses a very small subset of the dataset for testing the training system.
 
 noise_scheduler:
   num_train_timesteps: 1000
@@ -21,7 +21,7 @@ optimizer:
   name: "Adam"
   learning_rate: 0.0002
 
-num_epochs: 100
+num_epochs: 2
 
 # compiled models are only supported on Linux
-model_compiled: True
+model_compiled: False

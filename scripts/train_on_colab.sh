@@ -46,9 +46,9 @@ colab ssh -s "$SESSION" -- "
 echo "Cloning repo"
 colab ssh -s "$SESSION" -- "
     mkdir -p '$PROJECT_DIR'
-    git clone --branch refactor '$REPO_URL' '$REPO_DIR'
+    git clone --branch feature/tensorboard '$REPO_URL' '$REPO_DIR'
 "
-# remove the "--branch refactor" above once that branch is merged into main
+# remove the "--branch feature/tensorboard" above once that branch is merged into main
 
 echo "Installing dependencies"
 colab ssh -s "$SESSION" -- "

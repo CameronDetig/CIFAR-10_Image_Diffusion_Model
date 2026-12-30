@@ -24,8 +24,7 @@ def print_model_summary(model):
     sample_t = torch.tensor([500]).to(device)  # Example timestep
     sample_labels = torch.tensor([0]).to(device)  # Example class label
     
-    print(summary(model, 
-                  input_data=[sample_x, sample_t, sample_labels]))
+    print(summary(model, input_data=[sample_x, sample_t, sample_labels]))
 
 
 def seconds_to_HMS(seconds):
