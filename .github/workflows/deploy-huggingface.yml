@@ -8,7 +8,7 @@ on:
     branches:
       - main
     paths:
-      - 'space/**'  # Only trigger when the space folder changes
+      - 'hf_space/**'  # Only trigger when the hf_space folder changes
   workflow_dispatch:  # Allow manual trigger
 
 jobs:
@@ -35,7 +35,7 @@ jobs:
           find . -maxdepth 1 ! -name '.git' ! -name '.' -exec rm -rf {} +
 
           # Copy space folder contents
-          cp -r ../space/. .
+          cp -r ../hf_space/. .
 
           # Commit and push
           git add .

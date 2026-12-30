@@ -1,0 +1,42 @@
+[project]
+name = "cifar-10-image-diffusion-model"
+version = "0.1.0"
+description = "image diffusion model training and inference. uses the cifar 10 dataset"
+readme = "README.md"
+requires-python = ">=3.13"
+dependencies = [
+    "diffusers",
+    "gradio==6.1.0",
+    "huggingface-hub",
+    "spaces",
+    "torch",
+    "torchvision",
+    "ipywidgets",
+    "matplotlib",
+    "pyyaml>=6.0.4",
+    "torchinfo>=1.8.0",
+    "torch-fidelity>=0.4.0",
+]
+
+# Tells packaging tools how to build the project
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+# Tells setuptools to look in src/ for packages
+[tool.setuptools.packages.find]
+where = ['src']
+
+# If running on windows, download the pytorch that includes CUDA support
+[tool.uv.sources]
+torch = [
+    {index = "pytorch-cu128", marker = "sys_platform == 'win32'"}
+]
+torchvision = [
+    {index = "pytorch-cu128", marker = "sys_platform == 'win32'"}
+]
+
+[[tool.uv.index]]
+name = "pytorch-cu128"
+url = "https://download.pytorch.org/whl/cu128"
+explicit = true
