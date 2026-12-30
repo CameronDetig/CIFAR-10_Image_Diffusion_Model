@@ -17,14 +17,14 @@ Training dataset: CIFAR-10 https://www.cs.toronto.edu/~kriz/cifar.html
 Native image size (32x32)
 | Car | Deer |
 | :---: | :---: |
-| <img src="model/images/car.webp" alt="Generated car"> | <img src="model/images/deer.webp" alt="Generated deer"> |
-| <img src="model/images/horse.webp" alt="Generated horse"><br>Horse | <img src="model/images/truck.webp" alt="Generated truck"><br>Truck |
+| <img src="hf_model/images/car.webp" alt="Generated car"> | <img src="hf_model/images/deer.webp" alt="Generated deer"> |
+| <img src="hf_model/images/horse.webp" alt="Generated horse"><br>Horse | <img src="hf_model/images/truck.webp" alt="Generated truck"><br>Truck |
 
 Enlarged image size (200x200)
 | Car | Deer |
 | :---: | :---: |
-| <img src="model/images/car.webp" alt="Generated car" width="200"> | <img src="model/images/deer.webp" alt="Generated deer" width="200"> |
-| <img src="model/images/horse.webp" alt="Generated horse" width="200"><br>Horse | <img src="model/images/truck.webp" alt="Generated truck" width="200"><br>Truck |
+| <img src="hf_model/images/car.webp" alt="Generated car" width="200"> | <img src="hf_model/images/deer.webp" alt="Generated deer" width="200"> |
+| <img src="hf_model/images/horse.webp" alt="Generated horse" width="200"><br>Horse | <img src="hf_model/images/truck.webp" alt="Generated truck" width="200"><br>Truck |
 
 
 ## HF Space
@@ -32,7 +32,7 @@ Enlarged image size (200x200)
 [Try it on the space here](https://huggingface.co/spaces/cameron-d/CIFAR-10_Diffusion_Model_Space)
 
 
-![space ui](model/images/huggingface_space_UI.jpg)
+![space ui](hf_model/images/huggingface_space_UI.jpg)
 
 
 ## Project layout
