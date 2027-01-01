@@ -4,7 +4,7 @@ import csv
 import logging
 import time
 import torch
-from torch.utils.tensorboard import SummaryWriter
+import mlflow
 from tqdm.auto import tqdm
 from matplotlib import pyplot as plt
 
@@ -21,7 +21,19 @@ def train_unet(model, train_folder, train_dataloader, noise_scheduler, optimizer
     device = utilities.get_device()
     logger = logging.getLogger(__name__)
     csv_path = train_folder/"logs"/f"losses_starting_at_epoch_{start_epoch}.csv"
-    tensorboard_dir = train_folder/"logs"/"tensorboard"
+
+    # MLflow Setup
+    mlflow_dir = train_folder.parent/"mlflow"
+    mlflow_dir.mkdir(parents=True, exist_ok=True)
+    mlflow.set_tracking_uri(f"sqlite:///{(mlflow_dir / 'mlflow.db').resolve()}")
+
+    experiment_name = "cifar10-diffusion"
+    if mlflow.get_experiment_by_name(experiment_name) is None:
+        mlflow.create_experiment(
+            experiment_name,
+            artifact_location = (mlflow_dir / "artifacts").resolve().as_uri()
+        )
+    mlflow.set_experiment(experiment_name)
 
     # make a losses csv file to save the training losses in
     with open(csv_path, "w", newline="") as f:
@@ -35,7 +47,7 @@ def train_unet(model, train_folder, train_dataloader, noise_scheduler, optimizer
     epoch_times = []
     epoch_losses = []
 
-    with SummaryWriter(tensorboard_dir) as tb_writer:
+    with mlflow.start_run():
         for epoch in range(start_epoch, end_epoch, 1):
             epoch_start_time = time.perf_counter()
 
@@ -61,7 +73,7 @@ def train_unet(model, train_folder, train_dataloader, noise_scheduler, optimizer
 
                 # Store the loss for later
                 losses.append(loss.item())
-                tb_writer.add_scalar("loss/batch", losses[-1], len(losses)-1) # Save the loss to tensorboard
+                mlflow.log_metric("loss/batch", losses[-1], len(losses)-1, synchronous=False) # Save the loss to mlflow
 
 
             epoch_time = time.perf_counter() - epoch_start_time
@@ -72,8 +84,8 @@ def train_unet(model, train_folder, train_dataloader, noise_scheduler, optimizer
             # Generate a chart of the loss values
             epoch_loss = sum(losses[-len(train_dataloader):]) / len(train_dataloader)
             epoch_losses.append(epoch_loss)
-            # Write to tensorboard
-            tb_writer.add_scalar("avg_loss/epoch", epoch_loss, epoch)
+            # Write to mlflow
+            mlflow.log_metric("avg_loss/epoch", epoch_loss, epoch)
 
             fig, ax = plt.subplots()
             ax.plot(range(start_epoch, epoch+1), epoch_losses, marker="o")
